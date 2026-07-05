@@ -1,0 +1,49 @@
+[package]
+name = "shhflow"
+version = "0.1.0"
+description = "Shhflow — cross-platform voice dictation with local STT and AI cleanup"
+authors = ["Takuto Kakeda"]
+edition = "2021"
+rust-version = "1.82"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+thiserror = "2"
+log = "0.4"
+env_logger = "0.11"
+
+# Audio capture (in-memory only; audio is never written to disk)
+cpal = "0.18"
+
+# Local speech-to-text (whisper.cpp bindings)
+whisper-rs = "0.16"
+
+# System-wide text injection + clipboard save/restore
+enigo = "0.6"
+arboard = "3"
+
+# LLM cleanup + model downloads
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util"] }
+futures-util = "0.3"
+
+dirs = "6"
+
+[features]
+default = []
+# GPU acceleration for whisper.cpp (optional)
+cuda = ["whisper-rs/cuda"]
+metal = ["whisper-rs/metal"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
